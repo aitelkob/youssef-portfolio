@@ -1,36 +1,203 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Youssef Aitelkob - Portfolio Website
 
-## Getting Started
+A modern, responsive portfolio website built with Next.js, Tailwind CSS, and TypeScript. Showcasing machine learning and AI engineering projects with interactive demos and case studies.
 
-First, run the development server:
+## 🚀 Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Modern Design**: Clean, professional layout with dark/light mode support
+- **Interactive Elements**: Animated SVG pipeline, particle background, smooth transitions
+- **Case Studies**: Detailed project showcases with MDX support
+- **Responsive**: Mobile-first design that works on all devices
+- **SEO Optimized**: Structured data, sitemap, and meta tags
+- **Performance**: Optimized for speed and Core Web Vitals
+
+## 🛠️ Tech Stack
+
+- **Framework**: Next.js 15 with App Router
+- **Styling**: Tailwind CSS v4
+- **Language**: TypeScript
+- **Content**: MDX for case studies and blog posts
+- **Animations**: Framer Motion (ready to add)
+- **Deployment**: Vercel-ready
+
+## 📁 Project Structure
+
+```
+youssef-portfolio/
+├── app/                    # Next.js App Router
+│   ├── layout.tsx         # Root layout
+│   ├── page.tsx           # Home page
+│   ├── projects/          # Project pages
+│   ├── expertise/         # Skills page
+│   ├── about/             # About page
+│   ├── contact/           # Contact page
+│   ├── blog/              # Blog pages
+│   └── api/               # API routes
+├── components/            # React components
+├── content/              # MDX content
+│   ├── projects/         # Project case studies
+│   └── blog/             # Blog posts
+├── lib/                  # Utility functions
+└── styles/               # Global styles
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🚀 Getting Started
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Prerequisites
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Node.js 18+ 
+- npm or yarn
 
-## Learn More
+### Installation
 
-To learn more about Next.js, take a look at the following resources:
+1. Clone the repository:
+```bash
+git clone https://github.com/youssefaitelkob/portfolio.git
+cd portfolio
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Run the development server:
+```bash
+npm run dev
+```
 
-## Deploy on Vercel
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📝 Content Management
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Adding New Projects
+
+1. Create a new MDX file in `content/projects/`:
+```mdx
+# Project Name
+
+**Role:** Your Role (Year)
+
+## Challenge
+Brief description of the problem.
+
+## Solution
+How you solved it.
+
+## Impact
+Results and metrics.
+
+## Stack
+Technologies used.
+```
+
+2. Add the project to `lib/projects.ts`:
+```typescript
+{
+  slug: 'project-name',
+  title: 'Project Name',
+  excerpt: 'Brief description',
+  tags: ['Tag1', 'Tag2'],
+  metrics: [{ label: 'Metric', value: 'Value' }]
+}
+```
+
+### Adding Blog Posts
+
+1. Create a new MDX file in `content/blog/`:
+```mdx
+# Blog Post Title
+
+Your blog post content here...
+```
+
+2. The blog post will automatically appear on the blog page.
+
+## 🎨 Customization
+
+### Colors and Theme
+
+Edit `app/globals.css` to customize colors:
+```css
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  /* Add your custom colors */
+}
+```
+
+### Typography
+
+Update `styles/prose.css` for MDX content styling:
+```css
+.prose h1 {
+  /* Custom heading styles */
+}
+```
+
+## 🚀 Deployment
+
+### Vercel (Recommended)
+
+1. Push your code to GitHub
+2. Connect your repository to Vercel
+3. Deploy automatically
+
+### Other Platforms
+
+The app can be deployed to any platform that supports Next.js:
+- Netlify
+- AWS Amplify
+- Railway
+- DigitalOcean App Platform
+
+### Environment Variables
+
+Create a `.env.local` file for production:
+```env
+NEXT_PUBLIC_SITE_URL=https://youssefaitelkob.com
+FORMSPREE_ENDPOINT=your_formspree_endpoint
+```
+
+## 📊 Performance
+
+The site is optimized for performance with:
+- Static generation where possible
+- Image optimization
+- Minimal JavaScript bundle
+- Efficient CSS with Tailwind
+- Core Web Vitals optimization
+
+## 🔧 Development
+
+### Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+
+### Code Style
+
+The project uses:
+- ESLint for code linting
+- Prettier for code formatting
+- TypeScript for type safety
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 📞 Contact
+
+- **Email**: youssef@aitelkob.com
+- **LinkedIn**: [youssefaitelkob](https://linkedin.com/in/youssefaitelkob)
+- **GitHub**: [youssefaitelkob](https://github.com/youssefaitelkob)
+
+---
+
+Built with ❤️ by Youssef Aitelkob

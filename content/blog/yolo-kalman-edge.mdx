@@ -1,0 +1,164 @@
+# YOLO + Kalman for Industrial Tracking at the Edge
+
+Combining YOLO object detection with Kalman filtering for real-time industrial object tracking on edge devices.
+
+## The Problem
+
+Industrial manufacturing requires precise tracking of moving parts for quality assurance and process optimization. Traditional computer vision approaches struggled with:
+
+- **Occlusions**: Objects disappearing behind other parts
+- **Lighting changes**: Varying illumination conditions
+- **Real-time constraints**: Sub-50ms processing requirements
+- **Edge deployment**: Limited computational resources
+
+## Technical Solution
+
+### YOLO for Object Detection
+
+I used YOLOv5 for initial object detection due to its speed and accuracy:
+
+```python
+import torch
+from yolov5 import YOLOv5
+
+class IndustrialTracker:
+    def __init__(self):
+        self.detector = YOLOv5('yolov5s.pt', device='cuda')
+        self.trackers = {}  # Multiple Kalman filters
+    
+    def detect_objects(self, frame):
+        results = self.detector(frame)
+        detections = []
+        for box in results.xyxy[0]:
+            x1, y1, x2, y2, conf, cls = box
+            if conf > 0.5:  # Confidence threshold
+                detections.append({
+                    'bbox': [x1, y2, x2-x1, y2-y1],
+                    'confidence': conf,
+                    'class': cls
+                })
+        return detections
+```
+
+### Kalman Filter for Tracking
+
+The Kalman filter maintains object state and predicts future positions:
+
+```python
+import numpy as np
+from filterpy.kalman import KalmanFilter
+
+class ObjectTracker:
+    def __init__(self, bbox):
+        self.kf = KalmanFilter(dim_x=4, dim_z=2)
+        self.kf.x = np.array([bbox[0], bbox[1], 0, 0])  # x, y, vx, vy
+        self.kf.F = np.array([[1,0,1,0],
+                              [0,1,0,1],
+                              [0,0,1,0],
+                              [0,0,0,1]])  # State transition
+        self.kf.H = np.array([[1,0,0,0],
+                              [0,1,0,0]])  # Measurement function
+        self.kf.P *= 1000  # Initial uncertainty
+        self.kf.R = 5  # Measurement noise
+        self.kf.Q = 0.1  # Process noise
+    
+    def update(self, bbox):
+        self.kf.predict()
+        self.kf.update([bbox[0], bbox[1]])
+        return self.kf.x[:2]  # Return predicted position
+```
+
+### Data Association
+
+Hungarian algorithm for optimal assignment between detections and tracks:
+
+```python
+from scipy.optimize import linear_sum_assignment
+
+def associate_detections_to_trackers(detections, trackers, threshold=0.3):
+    if len(trackers) == 0:
+        return np.empty((0, 2), dtype=int), np.arange(len(detections)), np.empty((0, 5), dtype=int)
+    
+    # Calculate IoU matrix
+    iou_matrix = np.zeros((len(detections), len(trackers)), dtype=np.float32)
+    for d, det in enumerate(detections):
+        for t, trk in enumerate(trackers):
+            iou_matrix[d, t] = calculate_iou(det['bbox'], trk.get_state())
+    
+    # Hungarian algorithm
+    matched_indices = linear_sum_assignment(-iou_matrix)
+    matched_indices = np.array(list(zip(*matched_indices)))
+    
+    # Filter by IoU threshold
+    matches = []
+    for m in matched_indices:
+        if iou_matrix[m[0], m[1]] < threshold:
+            continue
+        matches.append(m.reshape(1, -1))
+    
+    if len(matches) == 0:
+        matches = np.empty((0, 2), dtype=int)
+    else:
+        matches = np.concatenate(matches, axis=0)
+    
+    return matches
+```
+
+## Edge Optimization
+
+### TensorRT Integration
+
+For NVIDIA Jetson devices, I optimized the model using TensorRT:
+
+```python
+import tensorrt as trt
+
+def build_tensorrt_engine(onnx_path, engine_path):
+    TRT_LOGGER = trt.Logger(trt.Logger.WARNING)
+    builder = trt.Builder(TRT_LOGGER)
+    network = builder.create_network(1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH))
+    parser = trt.OnnxParser(network, TRT_LOGGER)
+    
+    with open(onnx_path, 'rb') as model:
+        parser.parse(model.read())
+    
+    config = builder.create_builder_config()
+    config.max_workspace_size = 1 << 30  # 1GB
+    config.set_flag(trt.BuilderFlag.FP16)  # Half precision
+    
+    engine = builder.build_engine(network, config)
+    with open(engine_path, 'wb') as f:
+        f.write(engine.serialize())
+```
+
+### Performance Optimizations
+
+- **Batch processing**: Process multiple frames simultaneously
+- **Memory management**: Reuse buffers to reduce allocations
+- **Threading**: Separate detection and tracking threads
+- **Caching**: Cache model weights and intermediate results
+
+## Results
+
+The optimized system achieved:
+
+- **15% improvement** in precision over baseline methods
+- **Sub-50ms** end-to-end processing time
+- **30+ FPS** real-time performance on Jetson Xavier
+- **Robust tracking** through occlusions and lighting changes
+
+## Key Learnings
+
+1. **Edge deployment** requires careful optimization and testing
+2. **Kalman filters** are excellent for maintaining object identity
+3. **Data association** is critical for multi-object tracking
+4. **Real-world conditions** are much more challenging than lab environments
+
+## Production Considerations
+
+- **Error handling**: Graceful degradation when objects are lost
+- **Calibration**: Regular camera calibration for accurate measurements
+- **Monitoring**: Real-time performance metrics and alerts
+- **Maintenance**: Easy model updates and configuration changes
+
+This project demonstrated how combining modern deep learning with classical computer vision techniques can solve complex industrial problems while meeting strict performance requirements.

@@ -1,0 +1,20 @@
+# Car‑Damage Identification & Categorization — Sygma.AI
+
+**Role:** Machine‑Learning Engineer (2024–present)
+
+## Challenge
+Classify 30+ damage classes and severities from noisy, user‑captured photos under varying angles and lighting.
+
+## Solution
+- Hybrid **CNN + Transformer** classifiers with **segmentation** to localize damage regions.
+- Aggressive **data augmentation** (Albumentations) and curated hard‑example mining.
+- Ensemble with calibrated thresholds; **Grad‑CAM** heatmap overlays for interpretability.
+- **Streamlit** reviewer UI + **FastAPI** for production REST integration (Docker, AWS GPUs).
+
+## Impact
+- **>90% accuracy** on internal 30‑class dataset.
+- **−80% manual inspection time** by adjusters.
+- Fully integrated into Sygma's claims platform.
+
+## Stack
+PyTorch, Albumentations, FastAPI, Streamlit, AWS, Docker, multi‑GPU training.

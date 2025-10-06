@@ -1,0 +1,96 @@
+# LLM-Powered Rail Chatbot: Multilingual Intents + Slot Filling
+
+Building a production-ready multilingual chatbot for railway services using mBERT and knowledge graph integration.
+
+## The Challenge
+
+The Moroccan railway company (ONCF) needed a chatbot that could handle customer inquiries in Arabic, French, and English. The system had to:
+
+- Understand complex, multilingual queries about schedules, prices, and disruptions
+- Handle ambiguity and context switching
+- Scale to handle peak demand during travel seasons
+- Integrate with existing web and mobile applications
+
+## Technical Approach
+
+### Multilingual Intent Classification
+
+I fine-tuned mBERT (multilingual BERT) on a custom dataset of railway-specific intents:
+
+- **Schedule inquiries**: "What time does the train leave from Casablanca?"
+- **Pricing questions**: "How much does a ticket cost to Marrakech?"
+- **Disruption updates**: "Is the train delayed today?"
+- **General information**: "Where can I buy tickets?"
+
+### Slot Filling and Entity Recognition
+
+The system needed to extract structured information from natural language:
+
+- **Cities**: Casablanca, Rabat, Marrakech, Fez
+- **Dates**: "tomorrow", "next Friday", "December 15th"
+- **Times**: "morning", "afternoon", "8:30 AM"
+- **Ticket types**: "first class", "economy", "student"
+
+### Knowledge Graph Integration
+
+I built a knowledge graph using Neo4j to store:
+- Train schedules and routes
+- Dynamic pricing information
+- Real-time disruption updates
+- Station information and connections
+
+## Implementation Details
+
+### Model Architecture
+
+```python
+class MultilingualRailwayBot:
+    def __init__(self):
+        self.intent_classifier = AutoModelForSequenceClassification.from_pretrained("bert-base-multilingual-cased")
+        self.entity_extractor = pipeline("ner", model="xlm-roberta-base")
+        self.knowledge_graph = Neo4jConnection()
+    
+    def process_query(self, text, language):
+        # Intent classification
+        intent = self.classify_intent(text, language)
+        
+        # Entity extraction
+        entities = self.extract_entities(text)
+        
+        # Knowledge graph query
+        response = self.query_knowledge_graph(intent, entities)
+        
+        return self.format_response(response, language)
+```
+
+### Deployment Strategy
+
+- **FastAPI** microservice for the chatbot API
+- **Docker** containerization for easy deployment
+- **Redis** caching for frequently asked questions
+- **Load balancing** for high availability
+
+## Results and Impact
+
+The deployed system achieved:
+
+- **95% customer satisfaction** with automated responses
+- **40% reduction** in call center load during peak times
+- **99.5% uptime** during critical travel periods
+- **Sub-second response times** for most queries
+
+## Key Learnings
+
+1. **Multilingual models** require careful data balancing across languages
+2. **Knowledge graphs** are powerful for structured domain knowledge
+3. **Fallback mechanisms** are crucial for handling edge cases
+4. **User feedback loops** help improve model performance over time
+
+## Future Improvements
+
+- Integration with voice assistants
+- Real-time translation capabilities
+- Predictive analytics for demand forecasting
+- Advanced personalization based on user history
+
+This project demonstrated the power of combining modern NLP techniques with domain-specific knowledge to solve real-world problems at scale.
